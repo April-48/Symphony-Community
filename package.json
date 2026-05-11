@@ -1,0 +1,16 @@
+{
+  "name": "symphony-community",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A social network referencing Facebook & Reddit. Frontend + backend + shared middleware.",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "middleware"
+  ],
+  "scripts": {
+    "dev:frontend": "npm --workspace frontend run dev",
+    "dev:backend": "npm --workspace backend run dev",
+    "typecheck": "npm --workspaces run typecheck --if-present"
+  }
+}

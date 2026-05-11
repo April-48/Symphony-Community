@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Theme tokens — light by default, override under .dark
+   Colors are stored as raw RGB triplets so Tailwind's <alpha-value> works.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --surface: 248 250 252;
+  --surface-1: 255 255 255;
+  --surface-2: 241 245 249;
+  --surface-3: 226 232 240;
+
+  --fg: 15 23 42;
+  --fg-muted: 71 85 105;
+  --fg-subtle: 100 116 139;
+  --fg-faint: 148 163 184;
+
+  --line: 226 232 240;
+  --line-strong: 203 213 225;
+
+  --aurora-cyan: 0.1;
+  --aurora-indigo: 0.1;
+  --aurora-violet: 0.06;
+
+  color-scheme: light;
+}
+
+.dark {
+  --surface: 10 14 23;
+  --surface-1: 15 20 34;
+  --surface-2: 20 26 45;
+  --surface-3: 27 34 58;
+
+  --fg: 226 232 240;
+  --fg-muted: 148 163 184;
+  --fg-subtle: 100 116 139;
+  --fg-faint: 71 85 105;
+
+  --line: 34 42 68;
+  --line-strong: 51 62 92;
+
+  --aurora-cyan: 0.18;
+  --aurora-indigo: 0.18;
+  --aurora-violet: 0.12;
+
+  color-scheme: dark;
+}
+
+/* Shared keyframes (also referenced by Tailwind config where needed) */
+@keyframes shimmer-move {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes gradient-pan {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Slow drift of the page aurora mesh (GPU-friendly transform) */
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1.08);
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-3%, 2%, 0) scale(1.09);
+  }
+}
+
+/* ==========================================================================
+   Base — avoid @apply for rgb(var(--*) / <alpha>) colors (Tailwind won't expand)
+   ========================================================================== */
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+
+  body {
+    margin: 0;
+    font-family:
+      Inter,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
+    background-color: rgb(var(--surface));
+    color: rgb(var(--fg));
+    position: relative;
+    isolation: isolate;
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
+  }
+
+  /* Animated aurora: fixed layer so content stays sharp and scroll is cheap */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -10%;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(55% 45% at 18% 8%, rgb(99 102 241 / var(--aurora-indigo)) 0%, transparent 58%),
+      radial-gradient(48% 42% at 88% 6%, rgb(34 211 238 / var(--aurora-cyan)) 0%, transparent 56%),
+      radial-gradient(65% 55% at 52% 96%, rgb(168 85 247 / var(--aurora-violet)) 0%, transparent 58%),
+      radial-gradient(40% 35% at 70% 42%, rgb(6 182 212 / calc(var(--aurora-cyan) * 0.65)) 0%, transparent 50%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    will-change: transform;
+    animation: aurora-drift 42s ease-in-out infinite alternate;
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body::before {
+      animation: none;
+      transform: none;
+      will-change: auto;
+    }
+  }
+
+  ::selection {
+    background-color: rgb(6 182 212 / 0.3);
+    color: rgb(var(--fg));
+  }
+}
+
+/* ==========================================================================
+   Component utilities — no @apply for theme colors bound to CSS variables
+   ========================================================================== */
+
+@layer components {
+  .hairline {
+    border-width: 1px;
+    border-style: solid;
+    border-color: rgb(var(--line));
+  }
+
+  .hairline-b {
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: rgb(var(--line));
+  }
+
+  .text-gradient-brand {
+    background: linear-gradient(90deg, #22d3ee, #6366f1, #a855f7, #6366f1, #22d3ee);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: gradient-pan 8s ease-in-out infinite;
+  }
+
+  /* Navbar: bright frosted bar in light mode, tinted glass at night */
+  .glass {
+    background-color: rgb(255 255 255 / 0.92);
+    border-color: rgb(226 232 240);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  .dark .glass {
+    background-color: rgb(var(--surface-1) / 0.7);
+    border-color: rgb(var(--line));
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  .tech-card {
+    background-color: rgb(var(--surface-1));
+    border: 1px solid rgb(var(--line));
+    border-radius: 0.75rem;
+    box-shadow: inset 0 1px 0 0 rgb(var(--fg) / 0.04);
+  }
+
+  .tech-card-hover {
+    transition-property: transform, box-shadow, border-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 300ms;
+  }
+
+  .tech-card-hover:hover {
+    border-color: rgb(34 211 238 / 0.4);
+    box-shadow:
+      0 0 0 1px rgba(34, 211, 238, 0.4),
+      0 8px 32px -8px rgba(34, 211, 238, 0.35);
+    transform: translateY(-2px);
+  }
+
+  .mono-tag {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: -0.025em;
+    color: rgb(var(--fg-subtle));
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--fg) / 0.2) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: rgb(var(--fg) / 0.2);
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--fg) / 0.35);
+  }
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    background-color: rgb(var(--surface-2));
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(var(--fg) / 0.08) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: shimmer-move 1.6s linear infinite;
+  }
+}

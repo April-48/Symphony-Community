@@ -1,0 +1,6 @@
+# db/
+# 数据访问层 / ORM 客户端。
+# 之后接入 Prisma / Drizzle / TypeORM 等可放在这里：
+#   db/index.ts          ORM client
+#   db/schema.ts         schema 定义（Drizzle）或 prisma/schema.prisma
+#   db/migrations/       迁移文件
